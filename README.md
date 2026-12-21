@@ -3,9 +3,9 @@ About pycryptodomex-feedstock
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/pycryptodomex-feedstock/blob/main/LICENSE.txt)
 
-Home: http://www.pycryptodome.org
+Home: http://www.pycryptodome.org/
 
-Package license: Public Domain/BSD 2-Clause
+Package license: BSD-2-Clause AND Unlicense
 
 Summary: Cryptographic library for Python
 
@@ -15,7 +15,6 @@ Documentation: https://www.pycryptodome.org/en/latest/
 
 PyCryptodome is a self-contained Python package of low-level cryptographic
 primitives.
-
 
 Current build status
 ====================
