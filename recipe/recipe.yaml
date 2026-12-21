@@ -1,72 +1,88 @@
-{% set name = "pycryptodomex" %}
-{% set version = "3.24.2" %}
-{% set sha256 = "e4dbc29e2575365d15e272f769329106277649aea081e2119cf43d66950f8f8f" %}
+schema_version: 1
+
+context:
+  version: "3.24.2"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: pycryptodomex
+  version: ${{ version }}
 
 source:
-  url: https://files.pythonhosted.org/packages/source/p/pycryptodomex/pycryptodomex-{{ version }}.tar.gz
-  sha256: {{ sha256 }}
+  url: https://files.pythonhosted.org/packages/source/p/pycryptodomex/pycryptodomex-${{ version }}.tar.gz
+  sha256: e4dbc29e2575365d15e272f769329106277649aea081e2119cf43d66950f8f8f
   patches:
     # ctypes.util.find_library() isn't CONDA_PREFIX aware :'(
     # https://github.com/ContinuumIO/anaconda-issues/issues/1716
-    - 0001-Make-load_lib-look-in-sys.prefix-lib-first.patch  # [unix]
+    - if: unix
+      then:
+        - 0001-Make-load_lib-look-in-sys.prefix-lib-first.patch
 
 build:
   number: 0
-  script: '{{ PYTHON }} -m pip install . --no-deps --ignore-installed -vvv '
+  script: ${{ PYTHON }} -m pip install . -vv
 
 requirements:
   build:
-    - python                                 # [build_platform != target_platform]
-    - cross-python_{{ target_platform }}     # [build_platform != target_platform]
-    - {{ compiler('c') }}
-    - {{ stdlib("c") }}
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
   host:
     - python
     - pip
     - setuptools
   run:
     - python
-    - gmp   # [not win]
+    - if: not win
+      then:
+        - gmp
 
-test:
-  imports:
-    - Cryptodome
-    - Cryptodome.Cipher
-    - Cryptodome.Hash
-    - Cryptodome.IO
-    - Cryptodome.Math
-    - Cryptodome.Protocol
-    - Cryptodome.PublicKey
-    - Cryptodome.Random
-    - Cryptodome.SelfTest
-    - Cryptodome.SelfTest.Cipher
-    - Cryptodome.SelfTest.Hash
-    - Cryptodome.SelfTest.IO
-    - Cryptodome.SelfTest.Math
-    - Cryptodome.SelfTest.Protocol
-    - Cryptodome.SelfTest.PublicKey
-    - Cryptodome.SelfTest.Random
-    - Cryptodome.SelfTest.Signature
-    - Cryptodome.SelfTest.Util
-    - Cryptodome.Signature
-    - Cryptodome.Util
-  requires:
-    - psutil
+tests:
+  - python:
+      imports:
+        - Cryptodome
+        - Cryptodome.Cipher
+        - Cryptodome.Hash
+        - Cryptodome.IO
+        - Cryptodome.Math
+        - Cryptodome.Protocol
+        - Cryptodome.PublicKey
+        - Cryptodome.Random
+        - Cryptodome.SelfTest
+        - Cryptodome.SelfTest.Cipher
+        - Cryptodome.SelfTest.Hash
+        - Cryptodome.SelfTest.IO
+        - Cryptodome.SelfTest.Math
+        - Cryptodome.SelfTest.Protocol
+        - Cryptodome.SelfTest.PublicKey
+        - Cryptodome.SelfTest.Random
+        - Cryptodome.SelfTest.Signature
+        - Cryptodome.SelfTest.Util
+        - Cryptodome.Signature
+        - Cryptodome.Util
+      pip_check: true
+  # Check that gmp is loaded from the conda prefix (unix)
+  - requirements:
+      run:
+        - psutil
+    files:
+      recipe:
+        - run_test.py
+    script:
+      - python run_test.py
 
 about:
-  home: http://www.pycryptodome.org
-  license: Public Domain/BSD 2-Clause
+  homepage: http://www.pycryptodome.org
+  license: BSD-2-Clause AND Unlicense
   license_file: LICENSE.rst
   summary: Cryptographic library for Python
   description: |
     PyCryptodome is a self-contained Python package of low-level cryptographic
     primitives.
-  doc_url: https://www.pycryptodome.org/en/latest/
-  dev_url: https://github.com/Legrandin/pycryptodome
+  documentation: https://www.pycryptodome.org/en/latest/
+  repository: https://github.com/Legrandin/pycryptodome
 
 extra:
   recipe-maintainers:
