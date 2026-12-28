@@ -18,7 +18,7 @@ source:
         - 0001-Make-load_lib-look-in-sys.prefix-lib-first.patch
 
 build:
-  number: 0
+  number: 1
   script: ${{ PYTHON }} -m pip install . -vv
 
 requirements:
